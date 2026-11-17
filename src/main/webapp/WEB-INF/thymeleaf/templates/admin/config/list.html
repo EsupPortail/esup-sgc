@@ -33,11 +33,11 @@
     </form>
     <ul class="nav nav-tabs" role="tablist" id="tabTypes">
         <li role="presentation" th:classappend="${selectedType} == null ? 'active' : 'sleep'">
-            <a href="#0" role="tab" data-toggle="tab" th:utext="#{common.all}"></a>
+            <a href="#0" role="tab" th:utext="#{common.all}"></a>
         </li>
         <li th:if="${listTypes != null}" th:each="type : ${listTypes}" role="presentation"
             th:classappend="${selectedType} == ${type} ? 'active' : 'sleep'">
-            <a th:href="'#' + ${type}" role="tab" data-toggle="tab" th:utext="#{|manager.type.${type}|}"></a>
+            <a th:href="'#' + ${type}" role="tab" th:utext="#{|manager.type.${type}|}"></a>
         </li>
     </ul>
 

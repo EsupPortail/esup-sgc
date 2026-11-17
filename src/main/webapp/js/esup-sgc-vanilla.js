@@ -350,10 +350,23 @@ function multiUpdateForm(idArray) {
 			  document.getElementById("traitementLot").innerHTML = this.response;
 			  //Bouton caché!!
 			  var collapseLink = document.getElementById('hiddenBtn');
-			  var myCollapseInit = new Collapse(collapseLink);
-			  collapseLink.addEventListener('click', function(event){
-				   myCollapseInit.show();
-			  }, false);
+			  if (collapseLink) {
+				  // Le fragment remplace le panneau : détacher l'ancienne instance.
+				  if (collapseLink.Collapse) {
+					  collapseLink.removeEventListener('click', collapseLink.Collapse.toggle, false);
+					  delete collapseLink.Collapse;
+				  }
+				  collapseLink.onclick = null;
+				  if (document.getElementById('collapseEtat')) {
+					  var myCollapseInit = new Collapse(collapseLink);
+					  // Ce bouton doit ouvrir le panneau, même s'il est déjà ouvert.
+					  collapseLink.removeEventListener('click', myCollapseInit.toggle, false);
+					  collapseLink.onclick = function(event) {
+						  event.preventDefault();
+						  myCollapseInit.show();
+					  };
+				  }
+			  }
 			  var forcedForm = document.getElementById("forcedForm");
 			    if(forcedForm != null){
 			    	forcedForm.addEventListener('submit', function(evt) {
@@ -384,21 +397,14 @@ function multiUpdateForm(idArray) {
 					  });
 				  }
 			  }
-			  if (document.getElementById("RENEWEDForm") != null) {
-				  new Modal(document.getElementById('RENEWEDBtn'));
-			  }
-			  if(document.getElementById("REJECTEDForm") !=null){
-				  new Modal(document.getElementById('REJECTEDBtn'));
-			  }
-			  if(document.getElementById("ENABLEDForm") !=null){
-				  new Modal(document.getElementById('ENABLEDBtn'));
-			  }
-			  if(document.getElementById("DISABLEDForm") !=null){
-				  new Modal(document.getElementById('DISABLEDBtn'));
-			  }
-			  if(document.getElementById("validationBtn") !=null){
-				  new Modal(document.getElementById('validationBtn'));
-			  }
+			  // Initialiser uniquement les commandes dont la modale est dans le fragment reçu.
+			  var batchFragment = document.getElementById('traitementLot');
+			  batchFragment.querySelectorAll('[data-toggle="modal"]').forEach(function(modalLink) {
+				  var target = modalLink.getAttribute('data-target') || modalLink.getAttribute('href');
+				  if (target && batchFragment.querySelector(target)) {
+					  new Modal(modalLink);
+				  }
+			  });
 			  // Choix message
 			  if(document.getElementById("editActions") !=null){
 					document.getElementById('editActions').querySelectorAll("a.accordion-toggle").forEach(function(collapseLink) {
@@ -1141,7 +1147,8 @@ document.addEventListener('DOMContentLoaded', function() {
 	if(tabsStats != null){
 		for (var i = 0; i < tabsStats.length; i++) {
 		    result = tabsStats[i];
-		    result.addEventListener('click', function() {
+		    result.addEventListener('click', function(event) {
+			event.preventDefault();
 		    	var type = this.hash
 		    	type = type.substr(1,3);
 		    	if(type == 0){
@@ -1881,6 +1888,7 @@ document.addEventListener('DOMContentLoaded', function() {
 	var tabsConfig = document.querySelectorAll('#configList .nav-tabs li a');
    	Array.from(tabsConfig).forEach(function(link) {
    		return link.addEventListener('click', function(event) {
+			event.preventDefault();
 	    	type = this.hash.substr(1,this.hash.length);
 	    	if(type != 0){
 		    	if(typeof tabsUrl != "undefined"){

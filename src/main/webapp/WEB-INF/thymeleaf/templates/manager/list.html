@@ -28,7 +28,7 @@
         <button class="btn btn-default navbar-btn navbar-right" data-toggle="modal" data-target="#columnsConfig" th:title="#{list.columns.config}" type="button">
             <span class="glyphicon glyphicon-th-list"></span>
         </button>
-        <button class="btn btn-default navbar-btn navbar-right" data-toggle="modal" data-target="#settings" th:title="#{common.preferences}" type="button">
+        <button th:if="${userPrefs != null}" class="btn btn-default navbar-btn navbar-right" data-toggle="modal" data-target="#settings" th:title="#{common.preferences}" type="button">
             <span class="glyphicon glyphicon-cog"></span>
         </button>
         <button class="btn btn-info navbar-btn navbar-right hidden-llg hidden-lg hidden-md" data-toggle="collapse" data-target="#searchCollapse" type="button">
