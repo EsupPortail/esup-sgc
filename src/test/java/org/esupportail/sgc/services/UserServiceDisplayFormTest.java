@@ -764,6 +764,38 @@ class UserServiceDisplayFormTest {
     @DisplayName("displayFormParts – intégration")
     class DisplayFormPartsTests {
 
+        @Test
+        @DisplayName("Crous : préserve la réactivation et les restrictions de désactivation")
+        void crousModificationPermissions() {
+            record Scenario(String name, boolean displayCrous, boolean enableCrous,
+                            boolean crous, String identifier, boolean external, boolean expected) {}
+            List<Scenario> scenarios = List.of(
+                    new Scenario("réactiver avec identifiant existant", true, false, false, "123", false, true),
+                    new Scenario("réactiver un type à activation automatique", false, true, false, "123", false, true),
+                    new Scenario("activer sans identifiant", true, false, false, null, false, true),
+                    new Scenario("annuler avant activation", true, false, true, null, false, true),
+                    new Scenario("annuler avec identifiant vide", true, false, true, "", false, true),
+                    new Scenario("compte déjà activé", true, false, true, "123", false, false),
+                    new Scenario("activation automatique sans choix utilisateur", false, true, true, null, false, false),
+                    new Scenario("type non éligible", false, false, false, null, false, false),
+                    new Scenario("carte extérieure", true, false, false, null, true, false)
+            );
+            for (Scenario scenario : scenarios) {
+                User user = baseUser();
+                user.setCrous(scenario.crous());
+                user.setCrousIdentifier(scenario.identifier());
+                if (scenario.external()) {
+                    Card card = new Card();
+                    card.setExternal(true);
+                    user.getCards().add(card);
+                }
+                when(cardService.displayFormCrous(user)).thenReturn(scenario.displayCrous());
+                when(cardService.isCrousEnabled(user)).thenReturn(scenario.enableCrous());
+                UserFormContext context = userService.displayFormParts(user, false);
+                assertEquals(scenario.expected(), context.canModifyCrous(user.getCrous()), scenario.name());
+            }
+        }
+
         @BeforeEach
         void defaultMocks() {
             // CardService mocks (toujours requis)

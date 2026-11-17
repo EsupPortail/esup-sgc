@@ -29,5 +29,15 @@ public record UserFormContext(
         boolean showCrousSection,
         boolean canEnableCrous,
         boolean showEuropeanCardSection
-) {}
+) {
+    /**
+     * La réactivation reste proposée si le témoin Crous est désactivé, y compris
+     * avec un identifiant existant. La désactivation normale exige le choix
+     * Crous dans le formulaire et l'absence d'identifiant (compte non activé).
+     * La désactivation en cas d'erreur est gérée séparément.
+     */
+    public boolean canModifyCrous(boolean crous) {
+        return !hasExternalCard && showCrousSection && (!crous || canEnableCrous);
+    }
+}
 
