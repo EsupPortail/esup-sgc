@@ -14,7 +14,7 @@
         <spring.version>6.2.19</spring.version>
         <spring-security.version>6.5.11</spring-security.version>
         <hibernate.version>7.4.11.Final</hibernate.version>
-        <bouncycastle.version>1.76</bouncycastle.version>
+        <bouncycastle.version>1.84</bouncycastle.version>
         <thymeleaf.version>3.1.5.RELEASE</thymeleaf.version>
         <jackson.version>2.22.3</jackson.version>
         <skipTests>true</skipTests>
