@@ -557,13 +557,26 @@ public class CardDaoService {
     }
 
     public List<Object[]> countOsStats(String userType) {
-        String sql = "SELECT CASE WHEN request_os LIKE '%iPhone%' THEN 'Smartphone' " + "WHEN request_os LIKE 'Android%x' THEN 'Smartphone' " + "WHEN request_os LIKE '%Phone%' THEN 'Smartphone' WHEN request_os LIKE '%iPad%' THEN 'Tablette' " + "WHEN request_os  LIKE '%Tablet%' THEN 'Tablette' WHEN request_os LIKE '%Touch%' THEN 'Tablette' " + "ELSE 'Desktop' END  AS os, count(*) as count FROM Card WHERE request_os IS NOT NULL GROUP BY os ORDER BY count DESC";
-        EntityManager em = entityManager;
-        if (!userType.isEmpty()) {
-            sql = "SELECT CASE WHEN request_os LIKE '%iPhone%' THEN 'Smartphone' " + "WHEN request_os LIKE 'Android%x' THEN 'Smartphone' " + "WHEN request_os LIKE '%Phone%' THEN 'Smartphone' WHEN request_os LIKE '%iPad%' THEN 'Tablette' " + "WHEN request_os  LIKE '%Tablet%' THEN 'Tablette' WHEN request_os LIKE '%Touch%' THEN 'Tablette' " + "ELSE 'Desktop' END  AS os, count(*) as count FROM Card, user_account WHERE card.user_account=user_account.id AND user_type = :userType " + "AND request_os IS NOT NULL GROUP BY os ORDER BY count DESC";
+        boolean filterByUserType = !userType.isEmpty();
+        String sql = """
+                SELECT CASE
+                    WHEN request_os LIKE '%Phone%' OR request_os LIKE 'Android%x' THEN 'Smartphone'
+                    WHEN request_os LIKE '%iPad%' OR request_os LIKE '%Tablet%' OR request_os LIKE '%Touch%' THEN 'Tablette'
+                    WHEN request_os LIKE 'iOS%' OR request_os LIKE 'Android%' THEN 'Mobile'
+                    ELSE 'Desktop'
+                END AS os, count(*) AS count
+                FROM card
+                """;
+        if (filterByUserType) {
+            sql += "JOIN user_account ON card.user_account = user_account.id\n";
         }
-        Query q = em.createNativeQuery(sql);
-        if (!userType.isEmpty()) {
+        sql += "WHERE request_os IS NOT NULL\n";
+        if (filterByUserType) {
+            sql += "AND user_type = :userType\n";
+        }
+        sql += "GROUP BY os ORDER BY count DESC";
+        Query q = entityManager.createNativeQuery(sql);
+        if (filterByUserType) {
             q.setParameter("userType", userType);
         }
         return q.getResultList();
